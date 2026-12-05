@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Iniciar Sesión | Planificador{% endblock %}
+
+{% block content %}
+<div style="max-width: 460px; margin: 2rem auto;">
+    <article>
+        <header>
+            <h2 style="margin-bottom: 0.25rem;">Iniciar sesión</h2>
+            <small>Accede a tu calendario de evaluaciones y meta diaria.</small>
+        </header>
+        <form method="POST" action="{{ url_for('login') }}">
+            <label>
+                Correo electrónico
+                <input type="email" name="correo" placeholder="tu@correo.cl" required autofocus>
+            </label>
+            <label>
+                Contraseña
+                <input type="password" name="password" placeholder="••••••••" required>
+            </label>
+            <button type="submit" style="width: 100%;">Entrar</button>
+        </form>
+        <footer>
+            <small>¿Aún no tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate aquí</a></small>
+        </footer>
+    </article>
+</div>
+{% endblock %}

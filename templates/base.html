@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Planificador de Exámenes{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    {% block head_extra %}{% endblock %}
+    <style>
+        :root {
+            --pico-font-size: 95%;
+        }
+
+        .alerta {
+            padding: 0.75rem 1rem;
+            border-radius: var(--pico-border-radius);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .alerta-exito {
+            background-color: rgba(22, 163, 74, 0.18);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+
+        .alerta-error {
+            background-color: rgba(220, 38, 38, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .badge-ramo {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-estado {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .badge-urgente {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .badge-completado {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .badge-vencido {
+            background: #475569;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="container">
+        <nav>
+            <ul>
+                <li><strong> Planificador de Estudio</strong></li>
+            </ul>
+            <ul>
+                {% if session.get("usuario_id") %}
+                <li>Hola, <strong>{{ session.get("usuario_nombre") }}</strong></li>
+                <li><a href="{{ url_for('logout') }}" role="button" class="outline secondary">Salir</a></li>
+                {% else %}
+                <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+                <li><a href="{{ url_for('registro') }}" role="button" class="outline">Registrarse</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+        {% for categoria, texto in mensajes %}
+        <div class="alerta alerta-{{ categoria }}">{{ texto }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

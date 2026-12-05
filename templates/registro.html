@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Crear Cuenta | Planificador{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 2rem auto;">
+    <article>
+        <header>
+            <h2 style="margin-bottom: 0.25rem;">Crear cuenta</h2>
+            <small>Configura tu perfil de estudio.</small>
+        </header>
+        <form method="POST" action="{{ url_for('registro') }}">
+            <label>
+                Nombre
+                <input type="text" name="nombre" placeholder="Ej: Cristóbal" required autofocus>
+            </label>
+            <label>
+                Correo electrónico
+                <input type="email" name="correo" placeholder="tu@correo.cl" required>
+            </label>
+            <label>
+                Contraseña (mínimo 6 caracteres)
+                <input type="password" name="password" minlength="6" placeholder="••••••••" required>
+            </label>
+            <label>
+                <input type="checkbox" name="estudia_finde" role="switch" checked>
+                Incluir sábados y domingos en el cálculo de días de estudio
+            </label>
+            <button type="submit" style="width: 100%; margin-top: 1rem;">Crear cuenta</button>
+        </form>
+        <footer>
+            <small>¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></small>
+        </footer>
+    </article>
+</div>
+{% endblock %}

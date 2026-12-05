@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+{% block title %}Mi Panel de Estudio{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<style>
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+        margin: 0;
+        padding: 1.1rem;
+    }
+
+    .kpi-numero {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--pico-primary);
+    }
+
+    /* Barra de flujo 1 -> 2 -> 3 */
+    .flujo-card {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.25rem;
+    }
+
+    .flujo-pasos {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .flujo-paso {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .paso-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: #334155;
+        color: #f8fafc;
+    }
+
+    .paso-num.listo {
+        background: #16a34a;
+        color: #fff;
+    }
+
+    .paso-num.activo {
+        background: var(--pico-primary);
+        color: #fff;
+    }
+
+    .flujo-flecha {
+        color: #64748b;
+        font-weight: bold;
+    }
+
+    .flujo-pasos button {
+        margin: 0;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    .guia-inicial {
+        margin-top: 0.85rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--pico-border-radius);
+        background: rgba(59, 130, 246, 0.12);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        font-size: 0.9rem;
+    }
+
+    .ramos-barra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.85rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--pico-muted-border-color);
+    }
+
+    .panel-layout {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    @media (max-width: 960px) {
+        .panel-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    #calendario {
+        min-height: 520px;
+    }
+
+    /* Integración de FullCalendar con modo oscuro */
+    .fc {
+        --fc-border-color: #2d3748;
+        --fc-today-bg-color: rgba(59, 130, 246, 0.15);
+        --fc-neutral-bg-color: #1e293b;
+        --fc-list-event-hover-bg-color: #334155;
+        --fc-page-bg-color: transparent;
+        --fc-button-bg-color: #1e293b;
+        --fc-button-border-color: #334155;
+        --fc-button-hover-bg-color: #334155;
+        --fc-button-hover-border-color: #475569;
+        --fc-button-active-bg-color: #2563eb;
+        --fc-button-active-border-color: #2563eb;
+    }
+
+    .fc .fc-button-primary:not(.fc-button-active) {
+        background-color: #1e293b;
+        border-color: #334155;
+        color: #cbd5e1;
+    }
+
+    .fc .fc-button-primary.fc-button-active {
+        background-color: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 1.15rem;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 1.15rem;
+    }
+
+    .examen-card {
+        margin-bottom: 1rem;
+        border-left: 6px solid var(--pico-primary);
+    }
+
+    .acciones-inline {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .acciones-inline form {
+        margin: 0;
+    }
+
+    .acciones-inline button {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.82rem;
+        margin: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- 1. RESUMEN SUPERIOR (KPIs) -->
+<section class="kpi-grid">
+    <article class="kpi-card">
+        <small>Meta de estudio para hoy</small>
+        <div class="kpi-numero">{{ total_paginas_hoy }} págs.</div>
+        <small>Suma diaria de tus evaluaciones activas</small>
+    </article>
+
+    <article class="kpi-card">
+        <small>Evaluaciones registradas</small>
+        <div class="kpi-numero">{{ examenes|length }}</div>
+        <small>{{ ramos|length }} ramo(s) en {{ semestres|length }} semestre(s)</small>
+    </article>
+
+    <article class="kpi-card">
+        <small>Ritmo semanal</small>
+        <form method="POST" action="{{ url_for('ruta_preferencia_finde') }}"
+            style="margin-top: 0.5rem; margin-bottom: 0;">
+            <label style="margin-bottom: 0;">
+                <input type="checkbox" name="estudia_finde" role="switch" {% if usuario and usuario.estudia_finde
+                    %}checked{% endif %} onchange="this.form.submit()">
+                Estudio fines de semana
+            </label>
+        </form>
+    </article>
+</section>
+
+<!-- 2. BARRA DE ACCIONES EN ORDEN LÓGICO: SEMESTRE -> RAMO -> EXAMEN -->
+<article class="flujo-card">
+    <div class="flujo-pasos">
+        <!-- Paso 1: Semestre -->
+        <div class="flujo-paso">
+            <span class="paso-num {{ 'listo' if semestres else 'activo' }}">1</span>
+            <button type="button" class="{{ 'secondary outline' if semestres else '' }}"
+                onclick="document.getElementById('modal-nuevo-semestre').showModal()">
+                + Semestre
+            </button>
+        </div>
+
+        <span class="flujo-flecha">→</span>
+
+        <!-- Paso 2: Ramo -->
+        <div class="flujo-paso">
+            <span class="paso-num {{ 'listo' if ramos else ('activo' if semestres else '') }}">2</span>
+            <button type="button" class="{{ 'secondary outline' if ramos else '' }}" {% if not semestres %}disabled
+                title="Primero crea un semestre" {% endif %}
+                onclick="document.getElementById('modal-nuevo-ramo').showModal()">
+                + Ramo
+            </button>
+        </div>
+
+        <span class="flujo-flecha">→</span>
+
+        <!-- Paso 3: Examen -->
+        <div class="flujo-paso">
+            <span class="paso-num {{ 'activo' if ramos else '' }}">3</span>
+            <button type="button" {% if not ramos %}disabled title="Primero crea al menos un ramo" {% endif %}
+                onclick="document.getElementById('modal-nuevo-examen').showModal()">
+                + Nueva evaluación
+            </button>
+        </div>
+    </div>
+
+    <!-- Guía dinámica según lo que le falte al usuario -->
+    {% if not semestres %}
+    <div class="guia-inicial">
+        <strong>Paso 1 de 3:</strong> Empieza creando tu <strong>semestre actual</strong> (ej. <em>2026-2</em>) para
+        poder inscribir tus ramos.
+    </div>
+    {% elif not ramos %}
+    <div class="guia-inicial">
+        <strong>Paso 2 de 3:</strong> Ya tienes semestre. Ahora agrega tus <strong>ramos</strong> con su color
+        identificador para poder agendar evaluaciones.
+    </div>
+    {% endif %}
+
+    <!-- Lista rápida de ramos activos con su color -->
+    {% if ramos %}
+    <div class="ramos-barra">
+        <small><strong>Tus ramos:</strong></small>
+        {% for r in ramos %}
+        <span class="badge-ramo" style="background-color: {{ r.color_hex }};">
+            {{ r.nombre }} ({{ r.semestre.nombre }})
+        </span>
+        {% endfor %}
+    </div>
+    {% endif %}
+</article>
+
+<!-- 3. BLOQUE PRINCIPAL: CALENDARIO + TARJETAS DE EXÁMENES -->
+<div class="panel-layout">
+
+    <!-- COLUMNA IZQUIERDA: CALENDARIO VISUAL -->
+    <section>
+        <article>
+            <header>
+                <strong> Calendario de Evaluaciones</strong>
+            </header>
+            <div id="calendario"></div>
+        </article>
+    </section>
+
+    <!-- COLUMNA DERECHA: TARJETAS DE EXÁMENES -->
+    <section>
+        <h4 style="margin-bottom: 0.75rem;"> Próximas Evaluaciones</h4>
+
+        {% if not examenes %}
+        <article>
+            <p style="margin: 0;">
+                {% if not semestres %}
+                Crea un <strong>semestre</strong> en el paso 1 de arriba para comenzar.
+                {% elif not ramos %}
+                Agrega un <strong>ramo</strong> en el paso 2 de arriba para desbloquear tus evaluaciones.
+                {% else %}
+                ¡Listo! Ya puedes hacer clic en <strong>+ Nueva evaluación</strong> en el paso 3 para calcular tu meta
+                diaria de páginas.
+                {% endif %}
+            </p>
+        </article>
+        {% endif %}
+
+        {% for ex in examenes %}
+        <article class="examen-card" style="border-left-color: {{ '#6b7280' if ex.completado else ex.color_hex }};">
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 0.5rem;">
+                <div>
+                    <span class="badge-ramo" style="background-color: {{ ex.color_hex }};">{{ ex.ramo_nombre }}</span>
+                    <h5 style="margin: 0.35rem 0 0.15rem 0;">{{ ex.titulo }}</h5>
+                    <small>
+                        📅 {{ ex.fecha_examen.strftime('%d/%m/%Y') }}
+                        {% if ex.hora_examen %} · 🕒 {{ ex.hora_examen.strftime('%H:%M') }}{% endif %}
+                        {% if ex.sala_o_nota %} · 📍 {{ ex.sala_o_nota }}{% endif %}
+                        {% if ex.ponderacion > 0 %} · ⚖️ {{ ex.ponderacion }}%{% endif %}
+                    </small>
+                </div>
+                <span class="badge-estado
+            {% if ex.estado == 'Urgente' %}badge-urgente
+            {% elif ex.estado == 'Completado' %}badge-completado
+            {% elif ex.estado == 'Vencido' %}badge-vencido{% endif %}">
+                    {{ ex.estado }}
+                </span>
+            </div>
+
+            <div style="margin: 0.75rem 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+                    <span>Avance: <strong>{{ ex.paginas_leidas }} / {{ ex.paginas_totales }} págs.</strong> ({{
+                        ex.porcentaje }}%)</span>
+                    {% if not ex.completado and ex.estado != 'Vencido' %}
+                    <span>Hoy: <strong>{{ ex.paginas_por_dia }} págs/día</strong> ({{ ex.dias_estudio_utiles }}d
+                        útiles)</span>
+                    {% endif %}
+                </div>
+                <progress value="{{ ex.paginas_leidas }}" max="{{ ex.paginas_totales }}"
+                    style="margin-bottom: 0;"></progress>
+            </div>
+
+            {% if not ex.completado %}
+            <form method="POST" action="{{ url_for('ruta_registrar_avance', examen_id=ex.id) }}"
+                style="display: flex; gap: 0.5rem; margin-bottom: 0.6rem;">
+                <input type="number" name="paginas_avanzadas" min="1" placeholder="Págs. leídas hoy" required
+                    style="margin: 0; padding: 0.35rem 0.6rem; font-size: 0.85rem;">
+                <button type="submit"
+                    style="margin: 0; padding: 0.35rem 0.75rem; font-size: 0.85rem; white-space: nowrap;">
+                    + Avance
+                </button>
+            </form>
+            {% endif %}
+
+            <div class="acciones-inline">
+                {% if not ex.completado %}
+                <form method="POST" action="{{ url_for('ruta_completar_examen', examen_id=ex.id) }}">
+                    <button type="submit" class="outline">✓ Completar</button>
+                </form>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('ruta_eliminar_examen', examen_id=ex.id) }}"
+                    onsubmit="return confirm('¿Eliminar esta evaluación?');">
+                    <button type="submit" class="outline contrast">Eliminar</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+</div>
+
+<!-- MODAL PASO 1: NUEVO SEMESTRE -->
+<dialog id="modal-nuevo-semestre">
+    <article style="max-width: 440px; width: 100%;">
+        <header>
+            <button aria-label="Close" rel="prev"
+                onclick="document.getElementById('modal-nuevo-semestre').close()"></button>
+            <strong>Paso 1 · Nuevo Semestre</strong>
+        </header>
+        <form method="POST" action="{{ url_for('ruta_crear_semestre') }}">
+            <label>
+                Nombre del semestre
+                <input type="text" name="nombre" placeholder="Ej: 2026-2" required autofocus>
+            </label>
+            <footer>
+                <button type="button" class="secondary"
+                    onclick="document.getElementById('modal-nuevo-semestre').close()">Cancelar</button>
+                <button type="submit">Guardar semestre</button>
+            </footer>
+        </form>
+    </article>
+</dialog>
+
+<!-- MODAL PASO 2: NUEVO RAMO -->
+<dialog id="modal-nuevo-ramo">
+    <article style="max-width: 460px; width: 100%;">
+        <header>
+            <button aria-label="Close" rel="prev"
+                onclick="document.getElementById('modal-nuevo-ramo').close()"></button>
+            <strong>Paso 2 · Nuevo Ramo</strong>
+        </header>
+        <form method="POST" action="{{ url_for('ruta_crear_ramo') }}">
+            <label>
+                Semestre al que pertenece
+                <select name="semestre_id" required>
+                    {% for s in semestres %}
+                    <option value="{{ s.id }}">{{ s.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="grid">
+                <label>
+                    Nombre del ramo
+                    <input type="text" name="nombre">
+                </label>
+                <label>
+                    Color identificador
+                    <input type="color" name="color_hex" value="#3b82f6" style="height: 2.75rem;">
+                </label>
+            </div>
+            <footer>
+                <button type="button" class="secondary"
+                    onclick="document.getElementById('modal-nuevo-ramo').close()">Cancelar</button>
+                <button type="submit">Guardar ramo</button>
+            </footer>
+        </form>
+    </article>
+</dialog>
+
+<!-- MODAL PASO 3: NUEVO EXAMEN -->
+<dialog id="modal-nuevo-examen">
+    <article style="max-width: 520px; width: 100%;">
+        <header>
+            <button aria-label="Close" rel="prev"
+                onclick="document.getElementById('modal-nuevo-examen').close()"></button>
+            <strong>Paso 3 · Nueva Evaluación</strong>
+        </header>
+        <form method="POST" action="{{ url_for('ruta_crear_examen') }}">
+            <label>
+                Ramo
+                <select name="ramo_id" required>
+                    {% for r in ramos %}
+                    <option value="{{ r.id }}">{{ r.nombre }} ({{ r.semestre.nombre }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Título de la evaluación
+                <input type="text" name="titulo" placeholder="Ej: Certamen 1" required>
+            </label>
+            <div class="grid">
+                <label>
+                    Fecha del examen
+                    <input type="date" name="fecha_examen" required>
+                </label>
+                <label>
+                    Hora (opcional)
+                    <input type="time" name="hora_examen">
+                </label>
+            </div>
+            <div class="grid">
+                <label>
+                    Total de páginas a estudiar
+                    <input type="number" name="paginas_totales" min="1" placeholder="Ej: 120" required>
+                </label>
+                <label>
+                    Días de margen antes
+                    <input type="number" name="dias_margen" min="0" value="1" required>
+                </label>
+            </div>
+            <div class="grid">
+                <footer>
+                    <button type="button" class="secondary"
+                        onclick="document.getElementById('modal-nuevo-examen').close()">Cancelar</button>
+                    <button type="submit">Guardar evaluación</button>
+                </footer>
+        </form>
+    </article>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const calendarEl = document.getElementById("calendario");
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: "dayGridMonth",
+            locale: "es",
+            firstDay: 1,
+            height: "auto",
+            headerToolbar: {
+                left: "prev,next today",
+                center: "title",
+                right: "dayGridMonth,listMonth"
+            },
+            buttonText: {
+                today: "Hoy",
+                month: "Mes",
+                list: "Lista"
+            },
+            events: "/api/examenes",
+            eventClick: function (info) {
+                const p = info.event.extendedProps;
+                alert(
+                    `${info.event.title}\n` +
+                    `Estado: ${p.estado}\n` +
+                    `Páginas restantes: ${p.paginas_restantes}\n` +
+                    `Meta hoy: ${p.paginas_por_dia} págs/día\n` +
+                    `Sala: ${p.sala}`
+                );
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}
