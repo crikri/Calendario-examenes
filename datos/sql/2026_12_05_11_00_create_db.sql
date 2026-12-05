@@ -1,0 +1,2 @@
+CREATE DATABASE calendario_examenes;
+use calendario_examenes;
