@@ -3,15 +3,15 @@
 
 {% block content %}
 <div style="max-width: 480px; margin: 2rem auto;">
-    <article>
+    <article style="border-top: 5px solid #F6D88C;">
         <header>
-            <h2 style="margin-bottom: 0.25rem;">Crear cuenta</h2>
-            <small>Configura tu perfil de estudio.</small>
+            <h2 style="margin-bottom: 0.25rem; color: #4E382E;">Crear cuenta</h2>
+            <small style="color: #85685A;">Configura tu perfil de estudio.</small>
         </header>
         <form method="POST" action="{{ url_for('registro') }}">
             <label>
                 Nombre
-                <input type="text" name="nombre">
+                <input type="text" name="nombre" placeholder="Tu nombre" required autofocus>
             </label>
             <label>
                 Correo electrónico
@@ -21,14 +21,17 @@
                 Contraseña (mínimo 6 caracteres)
                 <input type="password" name="password" minlength="6" placeholder="••••••••" required>
             </label>
-            <label>
+            <label style="margin-top: 0.5rem;">
                 <input type="checkbox" name="estudia_finde" role="switch" checked>
                 Incluir sábados y domingos en el cálculo de días de estudio
             </label>
             <button type="submit" style="width: 100%; margin-top: 1rem;">Crear cuenta</button>
         </form>
-        <footer>
-            <small>¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></small>
+        <footer style="text-align: center;">
+            <small style="color: #85685A;">
+                ¿Ya tienes cuenta?
+                <a href="{{ url_for('login') }}" style="color: #9A7260; font-weight: 700;">Inicia sesión</a>
+            </small>
         </footer>
     </article>
 </div>

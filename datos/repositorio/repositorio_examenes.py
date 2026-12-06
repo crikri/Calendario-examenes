@@ -119,3 +119,32 @@ def deshabilitar_registro_estudio_bd(registro_id):
             .update(habilitado=False)
             .where(RegistroEstudio.id == registro_id)
             .execute())
+
+
+def actualizar_examen(
+    examen_id,
+    ramo_id,
+    titulo,
+    fecha_examen,
+    hora_examen,
+    paginas_totales,
+    dias_margen,
+    sala_o_nota=None,
+    ponderacion=0.0,
+):
+    examen = Examen.get_or_none(
+        (Examen.id == examen_id) & (Examen.habilitado == True)
+    )
+    if not examen:
+        return None
+
+    examen.ramo = ramo_id
+    examen.titulo = titulo
+    examen.fecha_examen = fecha_examen
+    examen.hora_examen = hora_examen
+    examen.paginas_totales = paginas_totales
+    examen.dias_margen = dias_margen
+    examen.sala_o_nota = sala_o_nota
+    examen.ponderacion = ponderacion
+    examen.save()
+    return examen

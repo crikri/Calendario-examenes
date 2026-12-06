@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -8,70 +8,253 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
     {% block head_extra %}{% endblock %}
     <style>
-        :root {
+        :root,
+        [data-theme="light"] {
+            color-scheme: light;
+            --cozy-cream: #FFF8EE;
+            --cozy-card: #FFFFFF;
+            --cozy-pink: #F4B4B6;
+            --cozy-pink-strong: #E78A93;
+            --cozy-pink-soft: #FDE8E9;
+            --cozy-brown: #9A7260;
+            --cozy-brown-dark: #4E382E;
+            --cozy-brown-muted: #85685A;
+            --cozy-yellow: #FBE8B6;
+            --cozy-yellow-border: #EED28A;
+            --cozy-border: #EFE0D6;
+
             --pico-font-size: 95%;
+            --pico-background-color: #FFF8EE;
+            --pico-color: #4E382E;
+            --pico-muted-color: #85685A;
+            --pico-muted-border-color: #EFE0D6;
+
+            --pico-card-background-color: #FFFFFF;
+            --pico-card-sectioning-background-color: #FDF4EC;
+            --pico-card-border-color: #EFE0D6;
+
+            --pico-primary: #9A7260;
+            --pico-primary-background: #9A7260;
+            --pico-primary-border: #9A7260;
+            --pico-primary-hover: #835E4E;
+            --pico-primary-hover-background: #835E4E;
+            --pico-primary-hover-border: #835E4E;
+            --pico-primary-inverse: #FFF8EE;
+            --pico-primary-focus: rgba(231, 138, 147, 0.35);
+
+            --pico-secondary: #FBE8B6;
+            --pico-secondary-background: #FBE8B6;
+            --pico-secondary-border: #EED28A;
+            --pico-secondary-hover: #F7DD99;
+            --pico-secondary-hover-background: #F7DD99;
+            --pico-secondary-inverse: #4E382E;
+
+            --pico-form-element-background-color: #FFFDF9;
+            --pico-form-element-border-color: #E4CFC2;
+            --pico-form-element-active-border-color: #E78A93;
+            --pico-form-element-color: #4E382E;
+            --pico-form-element-placeholder-color: #A78E82;
+            --pico-switch-background-color: #E4CFC2;
+            --pico-switch-checked-background-color: #E78A93;
+            --pico-progress-background-color: #F8ECE4;
+            --pico-progress-color: #E78A93;
+        }
+
+        body {
+            background-color: #FFF8EE;
+            color: #4E382E;
+            min-height: 100vh;
+        }
+
+        /* Barra superior rosa pastel */
+        body>header.topbar {
+            max-width: 100%;
+            background-color: #F4B4B6;
+            border-bottom: 2px solid #E9A0A3;
+            padding: 0.35rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        body>header.topbar nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            color: #4E382E;
+        }
+
+        body>header.topbar nav strong,
+        body>header.topbar nav li {
+            color: #4E382E;
+        }
+
+        body>header.topbar nav a:not([role="button"]) {
+            color: #4E382E;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        body>header.topbar nav a:not([role="button"]):hover {
+            text-decoration: underline;
+        }
+
+        body>header.topbar nav a[role="button"] {
+            background-color: #FFF8EE;
+            border-color: #9A7260;
+            color: #4E382E;
+            border-radius: 999px;
+            padding: 0.35rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        body>header.topbar nav a[role="button"]:hover {
+            background-color: #FBE8B6;
+            color: #4E382E;
+        }
+
+        .brand-title {
+            color: #4E382E;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .brand-dot {
+            width: 0.7rem;
+            height: 0.7rem;
+            border-radius: 999px;
+            background-color: #9A7260;
+            box-shadow: 0 0 0 3px rgba(255, 248, 238, 0.65);
+        }
+
+        article {
+            background-color: #FFFFFF;
+            border: 1px solid #EFE0D6;
+            border-radius: 18px;
+            box-shadow: 0 6px 20px rgba(154, 114, 96, 0.08);
+        }
+
+        article>header,
+        article>footer {
+            background-color: #FDF4EC;
+            border-color: #EFE0D6;
+        }
+
+        article>header {
+            border-radius: 18px 18px 0 0;
+        }
+
+        article>footer {
+            border-radius: 0 0 18px 18px;
+        }
+
+        button,
+        [role="button"] {
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+        select {
+            border-radius: 12px;
+        }
+
+        button.outline {
+            background-color: #FFF8EE;
+            border-color: #9A7260;
+            color: #4E382E;
+        }
+
+        button.outline:hover {
+            background-color: #FBE8B6;
+            border-color: #9A7260;
+            color: #4E382E;
+        }
+
+        button.secondary.outline {
+            background-color: #FBE8B6;
+            border-color: #EED28A;
+            color: #4E382E;
+        }
+
+        button.secondary.outline:hover {
+            background-color: #F6DC97;
+            border-color: #9A7260;
         }
 
         .alerta {
             padding: 0.75rem 1rem;
-            border-radius: var(--pico-border-radius);
+            border-radius: 14px;
             margin-bottom: 1rem;
             font-weight: 500;
         }
 
         .alerta-exito {
-            background-color: rgba(22, 163, 74, 0.18);
-            color: #86efac;
-            border: 1px solid rgba(34, 197, 94, 0.4);
+            background-color: #FBE8B6;
+            color: #4E382E;
+            border: 1px solid #EED28A;
         }
 
         .alerta-error {
-            background-color: rgba(220, 38, 38, 0.18);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
+            background-color: #FDE2E4;
+            color: #7A2E35;
+            border: 1px solid #E78A93;
         }
 
         .badge-ramo {
             display: inline-block;
-            padding: 0.2rem 0.6rem;
+            padding: 0.24rem 0.72rem;
             border-radius: 999px;
-            color: #fff;
-            font-size: 0.8rem;
+            color: #FFFFFF;
+            font-size: 0.78rem;
             font-weight: 600;
+            text-shadow: 0 1px 2px rgba(78, 56, 46, 0.45);
         }
 
         .badge-estado {
             display: inline-block;
-            padding: 0.15rem 0.55rem;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            background: #334155;
-            color: #f8fafc;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #FBE8B6;
+            color: #4E382E;
+            border: 1px solid #EED28A;
         }
 
         .badge-urgente {
-            background: #dc2626;
-            color: #fff;
+            background: #E78A93;
+            color: #FFFFFF;
+            border-color: #E78A93;
         }
 
         .badge-completado {
-            background: #16a34a;
-            color: #fff;
+            background: #9A7260;
+            color: #FFF8EE;
+            border-color: #9A7260;
         }
 
         .badge-vencido {
-            background: #475569;
-            color: #e2e8f0;
+            background: #EFE0D6;
+            color: #85685A;
+            border-color: transparent;
+        }
+
+        dialog article {
+            background-color: #FFF8EE;
+            border: 2px solid #F4B4B6;
         }
     </style>
 </head>
 
 <body>
-    <header class="container">
+    <header class="container topbar">
         <nav>
             <ul>
-                <li><strong> Planificador de Estudio</strong></li>
+                <li>
+                    <strong class="brand-title">
+                        <span class="brand-dot"></span>
+                        Planificador de Estudio
+                    </strong>
+                </li>
             </ul>
             <ul>
                 {% if session.get("usuario_id") %}

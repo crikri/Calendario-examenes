@@ -1,5 +1,5 @@
 import math
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime
 from datos.repositorio.repositorio_usuarios import obtener_usuario_por_id
 from datos.repositorio.repositorio_ramos import obtener_ramo_por_id
 from datos.repositorio.repositorio_examenes import (
@@ -12,7 +12,8 @@ from datos.repositorio.repositorio_examenes import (
     crear_registro_estudio_bd,
     obtener_registros_por_examen,
     obtener_total_paginas_leidas,
-    deshabilitar_registro_estudio_bd
+    deshabilitar_registro_estudio_bd,
+    actualizar_examen
 )
 
 
@@ -188,3 +189,70 @@ def listar_historial_estudio(examen_id):
 def eliminar_registro_estudio(registro_id):
     filas = deshabilitar_registro_estudio_bd(registro_id)
     return filas > 0
+
+
+def modificar_examen(
+    examen_id,
+    ramo_id,
+    titulo,
+    fecha_examen_str,
+    hora_examen_str,
+    paginas_totales,
+    dias_margen,
+    sala_o_nota=None,
+    ponderacion=0,
+):
+    if not obtener_examen_por_id(examen_id):
+        raise ValueError("No se encontró la evaluación que intentas editar.")
+
+    titulo = (titulo or "").strip()
+    if not titulo:
+        raise ValueError("El título de la evaluación no puede estar vacío.")
+
+    try:
+        paginas_totales = int(paginas_totales)
+        dias_margen = int(dias_margen)
+        ponderacion = float(ponderacion) if ponderacion not in (
+            None, "") else 0.0
+    except ValueError as exc:
+        raise ValueError(
+            "Revisa que páginas, margen y ponderación sean valores numéricos válidos."
+        ) from exc
+
+    if paginas_totales < 1:
+        raise ValueError("El total de páginas debe ser al menos 1.")
+    if dias_margen < 0:
+        raise ValueError("Los días de margen no pueden ser negativos.")
+
+    try:
+        fecha_examen = datetime.strptime(fecha_examen_str, "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise ValueError(
+            "La fecha del examen no tiene un formato válido.") from exc
+
+    hora_examen = None
+    if hora_examen_str:
+        try:
+            hora_examen = datetime.strptime(
+                hora_examen_str[:5], "%H:%M").time()
+        except ValueError as exc:
+            raise ValueError("La hora del examen no es válida.") from exc
+
+    examen_actualizado = actualizar_examen(
+        examen_id=examen_id,
+        ramo_id=int(ramo_id),
+        titulo=titulo,
+        fecha_examen=fecha_examen,
+        hora_examen=hora_examen,
+        paginas_totales=paginas_totales,
+        dias_margen=dias_margen,
+        sala_o_nota=(sala_o_nota or "").strip() or None,
+        ponderacion=ponderacion,
+    )
+
+    paginas_leidas = obtener_total_paginas_leidas(examen_id)
+    marcar_examen_completado_bd(
+        examen_id, completado=(paginas_leidas >= paginas_totales)
+    )
+
+    return examen_actualizado

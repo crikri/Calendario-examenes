@@ -13,7 +13,7 @@ from negocio.negocio_semestres import crear_semestre, listar_semestres_usuario
 from negocio.negocio_ramos import crear_ramo, listar_ramos_usuario, listar_ramos_semestre
 from negocio.negocio_examenes import (
     crear_examen, obtener_panel_examenes_usuario,
-    registrar_avance_estudio, cambiar_estado_completado, eliminar_examen
+    registrar_avance_estudio, cambiar_estado_completado, eliminar_examen, modificar_examen
 )
 
 load_dotenv()
@@ -311,6 +311,32 @@ def api_examenes():
             }
         })
     return jsonify(eventos)
+
+
+@app.route("/examenes/<int:examen_id>/editar", methods=["POST"])
+def ruta_editar_examen(examen_id):
+    if "usuario_id" not in session:
+        return redirect(url_for("login"))
+
+    try:
+        modificar_examen(
+            examen_id=examen_id,
+            ramo_id=request.form.get("ramo_id"),
+            titulo=request.form.get("titulo"),
+            fecha_examen_str=request.form.get("fecha_examen"),
+            hora_examen_str=request.form.get("hora_examen"),
+            paginas_totales=request.form.get("paginas_totales"),
+            dias_margen=request.form.get("dias_margen", 1),
+            sala_o_nota=request.form.get("sala_o_nota"),
+            ponderacion=request.form.get("ponderacion", 0),
+        )
+        flash("Evaluación actualizada. Se recalculó tu meta diaria de estudio.", "exito")
+    except ValueError as e:
+        flash(str(e), "error")
+    except Exception:
+        flash("Ocurrió un error al actualizar la evaluación.", "error")
+
+    return redirect(url_for("panel"))
 
 
 if __name__ == "__main__":

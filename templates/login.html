@@ -2,11 +2,11 @@
 {% block title %}Iniciar Sesión | Planificador{% endblock %}
 
 {% block content %}
-<div style="max-width: 460px; margin: 2rem auto;">
-    <article>
+<div style="max-width: 440px; margin: 2.5rem auto;">
+    <article style="border-top: 5px solid #F4B4B6;">
         <header>
-            <h2 style="margin-bottom: 0.25rem;">Iniciar sesión</h2>
-            <small>Accede a tu calendario de evaluaciones y meta diaria.</small>
+            <h2 style="margin-bottom: 0.25rem; color: #4E382E;">Iniciar sesión</h2>
+            <small style="color: #85685A;">Accede a tu calendario de evaluaciones y meta diaria.</small>
         </header>
         <form method="POST" action="{{ url_for('login') }}">
             <label>
@@ -17,10 +17,13 @@
                 Contraseña
                 <input type="password" name="password" placeholder="••••••••" required>
             </label>
-            <button type="submit" style="width: 100%;">Entrar</button>
+            <button type="submit" style="width: 100%; margin-top: 0.5rem;">Entrar</button>
         </form>
-        <footer>
-            <small>¿Aún no tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate aquí</a></small>
+        <footer style="text-align: center;">
+            <small style="color: #85685A;">
+                ¿Aún no tienes cuenta?
+                <a href="{{ url_for('registro') }}" style="color: #9A7260; font-weight: 700;">Regístrate aquí</a>
+            </small>
         </footer>
     </article>
 </div>
