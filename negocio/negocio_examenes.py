@@ -60,13 +60,16 @@ def crear_examen(ramo_id, titulo, fecha_examen, paginas_totales,
     return True, examen
 
 
-def obtener_panel_examenes_usuario(usuario_id):
-    """Devuelve todos los exámenes del usuario enriquecidos con su avance y páginas/día."""
+def obtener_panel_examenes_usuario(usuario_id, semestre_id=None):
+    """Devuelve los exámenes del usuario (opcionalmente filtrados por semestre)."""
     usuario = obtener_usuario_por_id(usuario_id)
     estudia_finde = usuario.estudia_finde if usuario else True
     hoy = date.today()
 
     examenes = obtener_examenes_por_usuario(usuario_id)
+    if semestre_id is not None:
+        examenes = [ex for ex in examenes if ex.ramo.semestre.id == semestre_id]
+
     resultado = []
 
     for ex in examenes:

@@ -147,6 +147,15 @@
         font-size: 1.15rem;
     }
 
+    .fc .fc-toolbar-title {
+        font-size: 1.15rem;
+    }
+
+    .fc .fc-toolbar-title::first-letter,
+    .fc .fc-col-header-cell-cushion::first-letter {
+        text-transform: capitalize;
+    }
+
     .examen-card {
         margin-bottom: 1rem;
         border-left: 6px solid var(--pico-primary);
@@ -202,6 +211,20 @@
 
 <!-- 2. BARRA DE ACCIONES EN ORDEN LÓGICO: SEMESTRE -> RAMO -> EXAMEN -->
 <article class="flujo-card">
+    {% if semestres %}
+    <form method="POST" action="{{ url_for('ruta_seleccionar_semestre') }}"
+        style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem;">
+        <label style="margin: 0; white-space: nowrap;"><strong>Viendo semestre:</strong></label>
+        <select name="semestre_id" onchange="this.form.submit()"
+            style="margin: 0; max-width: 240px; padding: 0.35rem 0.7rem;">
+            {% for s in semestres %}
+            <option value="{{ s.id }}" {% if s.id==semestre_activo_id %}selected{% endif %}>
+                {{ s.nombre }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+    {% endif %}
     <div class="flujo-pasos">
         <!-- Paso 1: Semestre -->
         <div class="flujo-paso">

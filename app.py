@@ -10,7 +10,7 @@ from negocio.negocio_usuarios import (
     registrar_usuario, autenticar_usuario, obtener_perfil_usuario, cambiar_preferencia_finde
 )
 from negocio.negocio_semestres import crear_semestre, listar_semestres_usuario
-from negocio.negocio_ramos import crear_ramo, listar_ramos_usuario
+from negocio.negocio_ramos import crear_ramo, listar_ramos_usuario, listar_ramos_semestre
 from negocio.negocio_examenes import (
     crear_examen, obtener_panel_examenes_usuario,
     registrar_avance_estudio, cambiar_estado_completado, eliminar_examen
@@ -53,6 +53,18 @@ def examen_pertenece_a_usuario(examen_id, usuario_id):
     if examen is None:
         return False
     return examen.ramo.semestre.usuario_id == usuario_id
+
+
+def obtener_semestre_seleccionado(semestres):
+    if not semestres:
+        session.pop("semestre_activo_id", None)
+        return None
+    ids_validos = {s.id for s in semestres}
+    activo_id = session.get("semestre_activo_id")
+    if activo_id not in ids_validos:
+        activo_id = semestres[-1].id
+        session["semestre_activo_id"] = activo_id
+    return activo_id
 
 
 # --- RUTAS PÚBLICAS (LOGIN / REGISTRO) ---
@@ -120,26 +132,49 @@ def panel():
         return redirect(url_for("login"))
 
     semestres = listar_semestres_usuario(uid)
-    ramos = listar_ramos_usuario(uid)
-    examenes = obtener_panel_examenes_usuario(uid)
+    semestre_activo_id = obtener_semestre_seleccionado(semestres)
+
+    if semestre_activo_id:
+        ramos = listar_ramos_semestre(semestre_activo_id)
+        examenes = obtener_panel_examenes_usuario(uid, semestre_activo_id)
+    else:
+        ramos = []
+        examenes = []
+
     total_paginas_hoy = sum(ex["paginas_por_dia"] for ex in examenes)
 
     return render_template(
         "panel.html",
         usuario=usuario,
         semestres=semestres,
+        semestre_activo_id=semestre_activo_id,
         ramos=ramos,
         examenes=examenes,
         total_paginas_hoy=total_paginas_hoy
     )
 
 
+@app.route("/semestres/seleccionar", methods=["POST"])
+@login_requerido
+def ruta_seleccionar_semestre():
+    semestre_id = request.form.get("semestre_id", type=int)
+    semestres_usuario = {
+        s.id for s in listar_semestres_usuario(session["usuario_id"])}
+    if semestre_id in semestres_usuario:
+        session["semestre_activo_id"] = semestre_id
+    return redirect(url_for("panel"))
+
+
 @app.route("/semestres/crear", methods=["POST"])
 @login_requerido
 def ruta_crear_semestre():
     nombre = request.form.get("nombre", "")
-    ok, msg = crear_semestre(session["usuario_id"], nombre, activo=True)
-    flash("Semestre agregado." if ok else msg, "exito" if ok else "error")
+    ok, res = crear_semestre(session["usuario_id"], nombre, activo=True)
+    if ok:
+        session["semestre_activo_id"] = res.id
+        flash("Semestre agregado y seleccionado.", "exito")
+    else:
+        flash(res, "error")
     return redirect(url_for("panel"))
 
 
@@ -258,7 +293,9 @@ def ruta_preferencia_finde():
 @app.route("/api/examenes")
 @login_requerido
 def api_examenes():
-    examenes = obtener_panel_examenes_usuario(session["usuario_id"])
+    semestre_id = session.get("semestre_activo_id")
+    examenes = obtener_panel_examenes_usuario(
+        session["usuario_id"], semestre_id)
     eventos = []
     for ex in examenes:
         eventos.append({
