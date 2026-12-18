@@ -773,15 +773,15 @@
                 month: "Mes",
                 list: "Lista"
             },
-            events: "/api/examenes",
-            eventClick: function (info) {
-                const p = info.event.extendedProps;
-                alert(
-                    `${info.event.title}\n` +
-                    `Estado: ${p.estado}\n` +
-                    `Páginas restantes: ${p.paginas_restantes}\n` +
-                    `Meta hoy: ${p.paginas_por_dia} págs/día\n` +
-                    `Sala: ${p.sala}`
+            events: "/api/examenes" {
+            const p = info.event.extendedProps;
+            alert(
+                    `${info.event.title
+        }\n` +
+                    `Estado: ${ p.estado }\n` +
+                    `Páginas restantes: ${ p.paginas_restantes }\n` +
+                    `Meta hoy: ${ p.paginas_por_dia } págs / día\n` +
+                    `Sala: ${ p.sala }`
                 );
             }
         });
