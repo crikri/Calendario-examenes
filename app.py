@@ -19,8 +19,22 @@ from negocio.negocio_examenes import (
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv(
-    "SECRET_KEY", "dev_secret_key_cambiar_en_produccion")
+
+# --- CONFIGURACIÓN DE SEGURIDAD ---
+es_produccion = os.getenv("FLASK_ENV") == "production"
+secret_key = os.getenv("SECRET_KEY")
+
+if es_produccion and not secret_key:
+    raise RuntimeError(
+        "Falta la variable de entorno SECRET_KEY en producción.")
+
+app.secret_key = secret_key or "dev_secret_key_solo_local"
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=es_produccion,
+)
 
 
 # --- GESTIÓN DE CONEXIÓN A BD POR PETICIÓN ---
@@ -293,9 +307,14 @@ def ruta_preferencia_finde():
 @app.route("/api/examenes")
 @login_requerido
 def api_examenes():
-    semestre_id = session.get("semestre_activo_id")
-    examenes = obtener_panel_examenes_usuario(
-        session["usuario_id"], semestre_id)
+    uid = session["usuario_id"]
+    semestres = listar_semestres_usuario(uid)
+    semestre_id = obtener_semestre_seleccionado(semestres)
+
+    if not semestre_id:
+        return jsonify([])
+
+    examenes = obtener_panel_examenes_usuario(uid, semestre_id)
     eventos = []
     for ex in examenes:
         eventos.append({
@@ -314,14 +333,24 @@ def api_examenes():
 
 
 @app.route("/examenes/<int:examen_id>/editar", methods=["POST"])
+@login_requerido
 def ruta_editar_examen(examen_id):
-    if "usuario_id" not in session:
-        return redirect(url_for("login"))
+    uid = session["usuario_id"]
+
+    if not examen_pertenece_a_usuario(examen_id, uid):
+        flash("No tienes permiso para editar este examen.", "error")
+        return redirect(url_for("panel"))
+
+    ramo_id = request.form.get("ramo_id", type=int)
+    ramos_usuario = {r.id for r in listar_ramos_usuario(uid)}
+    if ramo_id not in ramos_usuario:
+        flash("El ramo seleccionado no pertenece a tu cuenta.", "error")
+        return redirect(url_for("panel"))
 
     try:
         modificar_examen(
             examen_id=examen_id,
-            ramo_id=request.form.get("ramo_id"),
+            ramo_id=ramo_id,
             titulo=request.form.get("titulo"),
             fecha_examen_str=request.form.get("fecha_examen"),
             hora_examen_str=request.form.get("hora_examen"),
@@ -340,4 +369,4 @@ def ruta_editar_examen(examen_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")
